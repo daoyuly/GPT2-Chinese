@@ -1,5 +1,39 @@
 # GPT2-Chinese
 
+## 快速开始 (使用 uv)
+
+本项目已配置为使用 [uv](https://github.com/astral-sh/uv) 进行包管理，这是目前最快的 Python 包管理器。
+
+### 使用 uv 安装依赖
+
+```bash
+# 安装 uv (如果还没有安装)
+pip install uv
+
+# 克隆项目
+git clone https://github.com/Morizeyao/GPT2-Chinese.git
+cd GPT2-Chinese
+
+# 使用 uv 同步依赖
+uv sync
+
+# 手动安装 PyTorch (由于平台兼容性问题)
+source .venv/bin/activate
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
+```
+
+### 或者使用自动设置脚本
+
+```bash
+# 运行自动设置脚本
+chmod +x scripts/setup_uv.sh
+./scripts/setup_uv.sh
+```
+
+更多详细信息请查看 [INSTALL.md](INSTALL.md)。
+
+---
+
 ## Description
 
 - Chinese version of GPT2 training code, using BERT tokenizer or BPE tokenizer. It is based on the extremely awesome repository from HuggingFace team [Transformers](https://github.com/huggingface/transformers). Can write poems, news, novels, or train general language models. Support char level, word level and BPE level. Support large training corpus.

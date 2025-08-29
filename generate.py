@@ -90,14 +90,21 @@ def sample_sequence(model, context, length, n_ctx, tokenizer, temperature=1.0, t
 
 
 def fast_sample_sequence(model, context, length, temperature=1.0, top_k=30, top_p=0.0, device='cpu'):
+    # 将context转换为张量并移动到指定设备
     inputs = torch.LongTensor(context).view(1, -1).to(device)
+
+    # 处理已有上下文
     if len(context) > 1:
         _, past = model(inputs[:, :-1], None)[:2]
         prev = inputs[:, -1].view(1, -1)
     else:
         past = None
         prev = inputs
+
+    # 初始化生成的序列
     generate = [] + context
+
+    # 生成循环
     with torch.no_grad():
         for i in trange(length):
             output = model(prev, past=past)
@@ -122,9 +129,29 @@ def generate(n_ctx, model, context, length, tokenizer, temperature=1, top_k=0, t
 
 
 def main():
+    # parser = argparse.ArgumentParser()
+    # parser.add_argument('--device', default='0,1,2,3', type=str, required=False, help='生成设备')
+    # parser.add_argument('--length', default=-1, type=int, required=False, help='生成长度')
+    # parser.add_argument('--batch_size', default=1, type=int, required=False, help='生成的batch size')
+    # parser.add_argument('--nsamples', default=10, type=int, required=False, help='生成几个样本')
+    # parser.add_argument('--temperature', default=1, type=float, required=False, help='生成温度')
+    # parser.add_argument('--topk', default=8, type=int, required=False, help='最高几选一')
+    # parser.add_argument('--topp', default=0, type=float, required=False, help='最高积累概率')
+    # parser.add_argument('--model_config', default='config/model_config_small.json', type=str, required=False,
+    #                     help='模型参数')
+    # parser.add_argument('--tokenizer_path', default='cache/vocab_small.txt', type=str, required=False, help='词表路径')
+    # parser.add_argument('--model_path', default='model/final_model', type=str, required=False, help='模型路径')
+    # parser.add_argument('--prefix', default='萧炎', type=str, required=False, help='生成文章的开头')
+    # parser.add_argument('--no_wordpiece', action='store_true', help='不做word piece切词')
+    # parser.add_argument('--segment', action='store_true', help='中文以词为单位')
+    # parser.add_argument('--fast_pattern', action='store_true', help='采用更加快的方式生成文本')
+    # parser.add_argument('--save_samples', action='store_true', help='保存产生的样本')
+    # parser.add_argument('--save_samples_path', default='.', type=str, required=False, help="保存样本的路径")
+    # parser.add_argument('--repetition_penalty', default=1.0, type=float, required=False)
+
     parser = argparse.ArgumentParser()
-    parser.add_argument('--device', default='0,1,2,3', type=str, required=False, help='生成设备')
-    parser.add_argument('--length', default=-1, type=int, required=False, help='生成长度')
+    parser.add_argument('--device', default='0', type=str, required=False, help='生成设备')
+    parser.add_argument('--length', default=50, type=int, required=False, help='生成长度')
     parser.add_argument('--batch_size', default=1, type=int, required=False, help='生成的batch size')
     parser.add_argument('--nsamples', default=10, type=int, required=False, help='生成几个样本')
     parser.add_argument('--temperature', default=1, type=float, required=False, help='生成温度')
@@ -134,7 +161,7 @@ def main():
                         help='模型参数')
     parser.add_argument('--tokenizer_path', default='cache/vocab_small.txt', type=str, required=False, help='词表路径')
     parser.add_argument('--model_path', default='model/final_model', type=str, required=False, help='模型路径')
-    parser.add_argument('--prefix', default='萧炎', type=str, required=False, help='生成文章的开头')
+    parser.add_argument('--prefix', default="[CLS]最美的不是下雨天，是曾与你躲过雨的屋檐", type=str, required=False, help='生成文章的开头')
     parser.add_argument('--no_wordpiece', action='store_true', help='不做word piece切词')
     parser.add_argument('--segment', action='store_true', help='中文以词为单位')
     parser.add_argument('--fast_pattern', action='store_true', help='采用更加快的方式生成文本')
